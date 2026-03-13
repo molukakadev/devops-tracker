@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Tracker — Notes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg: #080810;
+  --surface: #0f0f1a;
+  --surface2: #161625;
+  --surface3: #1e1e30;
+  --border: #252538;
+  --border2: #32324a;
+  --accent: #00ff88;
+  --accent-dim: rgba(0,255,136,0.12);
+  --accent2: #ff6b35;
+  --accent2-dim: rgba(255,107,53,0.12);
+  --accent3: #7b61ff;
+  --accent3-dim: rgba(123,97,255,0.12);
+  --yellow: #ffd166;
+  --yellow-dim: rgba(255,209,102,0.12);
+  --text: #dde1f0;
+  --text2: #9898b8;
+  --muted: #55556a;
+  --danger: #ff4466;
+  --danger-dim: rgba(255,68,102,0.1);
+  --success: #00ff88;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-display);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* Grid texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(123,97,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(123,97,255,0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.page-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 80px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── NAV ── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(8,8,16,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+
+.nav-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 54px;
+}
+
+.nav-brand {
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+  margin-right: 32px;
+  white-space: nowrap;
+}
+
+.nav-brand span { color: var(--accent); }
+
+.nav-links {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--text2);
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.nav-link:hover { color: var(--text); background: var(--surface2); }
+.nav-link.active { color: var(--accent); background: var(--accent-dim); }
+
+.nav-xp {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--yellow);
+  background: var(--yellow-dim);
+  border: 1px solid rgba(255,209,102,0.2);
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ── TYPOGRAPHY ── */
+h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+
+.page-header {
+  margin-bottom: 32px;
+  padding-top: 8px;
+}
+
+.page-header h1 { margin-bottom: 8px; }
+.page-header p {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text2);
+}
+
+.accent { color: var(--accent); }
+.orange { color: var(--accent2); }
+.purple { color: var(--accent3); }
+.yellow { color: var(--yellow); }
+.muted { color: var(--muted); }
+.danger { color: var(--danger); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.card + .card { margin-top: 12px; }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+
+/* ── BADGES ── */
+.badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.badge-green { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(0,255,136,0.2); }
+.badge-orange { background: var(--accent2-dim); color: var(--accent2); border: 1px solid rgba(255,107,53,0.2); }
+.badge-purple { background: var(--accent3-dim); color: var(--accent3); border: 1px solid rgba(123,97,255,0.2); }
+.badge-yellow { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(255,209,102,0.2); }
+.badge-muted { background: rgba(85,85,106,0.15); color: var(--muted); border: 1px solid var(--border); }
+.badge-danger { background: var(--danger-dim); color: var(--danger); border: 1px solid rgba(255,68,102,0.2); }
+
+/* ── PROGRESS BAR ── */
+.progress-track {
+  height: 5px;
+  background: var(--border);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #00ddaa);
+  border-radius: 99px;
+  transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progress-fill.orange { background: linear-gradient(90deg, var(--accent2), #ffaa00); }
+.progress-fill.purple { background: linear-gradient(90deg, var(--accent3), #a855f7); }
+.progress-fill.yellow { background: linear-gradient(90deg, var(--yellow), #ffaa44); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  transition: all 0.18s;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary { background: var(--accent); color: #000; }
+.btn-primary:hover { background: #00dd77; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(0,255,136,0.25); }
+
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+.btn-secondary:hover { border-color: var(--accent3); color: var(--accent3); }
+
+.btn-danger { background: var(--danger-dim); color: var(--danger); border: 1px solid rgba(255,68,102,0.25); }
+.btn-danger:hover { background: rgba(255,68,102,0.2); }
+
+.btn-orange { background: var(--accent2-dim); color: var(--accent2); border: 1px solid rgba(255,107,53,0.25); }
+.btn-orange:hover { background: rgba(255,107,53,0.2); transform: translateY(-1px); }
+
+.btn-sm { padding: 7px 14px; font-size: 0.6rem; }
+.btn-lg { padding: 13px 28px; font-size: 0.75rem; }
+
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* ── DIVIDER ── */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 16px;
+}
+
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  z-index: 999;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 300px;
+  pointer-events: none;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.danger { border-color: var(--danger); color: var(--danger); }
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+@media (max-width: 720px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+  h1 { font-size: 1.6rem; }
+  .nav-brand { font-size: 0.9rem; }
+}
+
+@media (max-width: 480px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .page-wrap { padding: 20px 14px 80px; }
+}
+
+/* ── STAT CARD ── */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.stat-val {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text2);
+}
+
+/* ── CHECKBOX TASK ── */
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+  cursor: pointer;
+}
+
+.task-row:last-child { border-bottom: none; }
+.task-row:hover { background: var(--surface2); }
+
+.task-row.done { opacity: 0.45; }
+
+.cb {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 2px solid var(--border2);
+  flex-shrink: 0;
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  background: transparent;
+}
+
+.task-row:hover .cb { border-color: var(--accent); }
+.task-row.done .cb { background: var(--accent); border-color: var(--accent); }
+.cb-check { display: none; font-size: 10px; color: #000; font-weight: 900; }
+.task-row.done .cb-check { display: block; }
+
+.task-text { flex: 1; }
+.task-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+.task-row.done .task-name { text-decoration: line-through; color: var(--muted); }
+
+.task-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.task-tag {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.tag-video { background: var(--accent3-dim); color: var(--accent3); }
+.tag-lab { background: var(--accent-dim); color: var(--accent); }
+.tag-project { background: var(--accent2-dim); color: var(--accent2); }
+.tag-quiz { background: var(--yellow-dim); color: var(--yellow); }
+.tag-read { background: rgba(85,85,106,0.2); color: var(--text2); }
+
+.task-xp { font-family: var(--font-mono); font-size: 0.58rem; color: var(--yellow); }
+.task-dur { font-family: var(--font-mono); font-size: 0.58rem; color: var(--muted); }
+
+/* ── LOCKED OVERLAY ── */
+.locked-block {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.lock-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8,8,16,0.85);
+  backdrop-filter: blur(3px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+.lock-icon { font-size: 1.8rem; }
+.lock-msg {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text2);
+  text-align: center;
+  padding: 0 20px;
+}
+
+.lock-progress {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--yellow);
+}
+
+/* ── MILESTONE ── */
+.milestone-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(255,107,53,0.08), rgba(255,209,102,0.05));
+  border: 1px solid rgba(255,107,53,0.2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+
+.milestone-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+.milestone-content {}
+.milestone-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent2);
+  margin-bottom: 3px;
+}
+
+.milestone-text { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+
+/* ── TEXTAREA ── */
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.7;
+  padding: 14px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+textarea:focus { border-color: var(--accent3); }
+textarea::placeholder { color: var(--muted); }
+
+/* ── WEEK DAY DOTS ── */
+.day-dots { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.day-dot {
+  width: 38px;
+  height: 46px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.18s;
+  gap: 3px;
+  text-transform: uppercase;
+}
+
+.day-dot:hover { border-color: var(--accent3); color: var(--text); }
+.day-dot .dot-num { font-size: 0.85rem; font-weight: 700; color: var(--text2); }
+.day-dot.done { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.day-dot.done .dot-num { color: var(--accent); }
+.day-dot.missed { background: var(--danger-dim); border-color: var(--danger); color: var(--danger); }
+.day-dot.missed .dot-num { color: var(--danger); }
+.day-dot.today { border-color: var(--yellow); color: var(--yellow); }
+.day-dot.today .dot-num { color: var(--yellow); }
+
+/* ── FILE INPUT ── */
+.file-drop {
+  border: 2px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.file-drop:hover { border-color: var(--accent3); background: var(--accent3-dim); }
+.file-drop.dragover { border-color: var(--accent); background: var(--accent-dim); }
+.file-drop p { font-size: 0.85rem; color: var(--text2); margin-top: 8px; }
+.file-drop .icon { font-size: 2rem; }
+
+input[type="file"] { display: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+</style>
+<style>
+  .notes-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 680px) {
+    .notes-layout { grid-template-columns: 1fr; }
+    .week-sidebar { display: flex; flex-wrap: wrap; gap: 6px; flex-direction: row; }
+    .sidebar-item { flex: 0 0 auto; }
+  }
+
+  /* Sidebar */
+  .week-sidebar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: sticky;
+    top: 70px;
+  }
+
+  .sidebar-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .sidebar-item {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .sidebar-item:last-child { border-bottom: none; }
+  .sidebar-item:hover { background: var(--surface2); }
+  .sidebar-item.active { background: var(--accent3-dim); border-left: 2px solid var(--accent3); }
+
+  .sidebar-item-title {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text2);
+  }
+
+  .sidebar-item.active .sidebar-item-title { color: var(--accent3); }
+
+  .sidebar-item-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 170px;
+  }
+
+  .sidebar-item.has-notes .sidebar-item-title::after {
+    content: ' ●';
+    color: var(--accent);
+    font-size: 0.5rem;
+    vertical-align: middle;
+  }
+
+  /* Notes editor */
+  .notes-editor {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .editor-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .editor-title { font-weight: 700; font-size: 0.95rem; }
+  .editor-sub {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text2);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .editor-body { padding: 18px 22px; }
+
+  .notes-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.8;
+    padding: 16px;
+    resize: vertical;
+    min-height: 280px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .notes-textarea:focus { border-color: var(--accent3); }
+  .notes-textarea::placeholder { color: var(--muted); }
+
+  .char-count {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  /* Prompts panel */
+  .prompts-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-top: 14px;
+  }
+
+  .prompts-card h3 {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .prompt-list { display: flex; flex-direction: column; gap: 7px; }
+
+  .prompt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text2);
+    line-height: 1.4;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: background 0.12s;
+  }
+
+  .prompt-item:hover { background: var(--surface2); color: var(--text); }
+  .prompt-item::before { content: '?'; font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent3); margin-top: 1px; }
+
+  /* Export section */
+  .export-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .export-card h3 { font-size: 0.95rem; margin-bottom: 6px; }
+  .export-card p { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text2); line-height: 1.6; margin-bottom: 14px; }
+
+  /* Load notes */
+  .file-drop {
+    border: 2px dashed var(--border2);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .file-drop:hover { border-color: var(--accent3); background: var(--accent3-dim); }
+
+  .file-drop .icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .file-drop p { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text2); line-height: 1.5; }
+
+  /* Docker interview questions reference */
+  .reference-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .ref-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .ref-header:hover { background: var(--surface2); }
+  .ref-header h3 { font-size: 0.9rem; }
+  .ref-chevron { color: var(--muted); font-size: 0.75rem; transition: transform 0.2s; }
+  .reference-card.open .ref-chevron { transform: rotate(90deg); }
+
+  .ref-body { display: none; padding: 16px 18px; }
+  .reference-card.open .ref-body { display: block; }
+
+  .ref-q {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.83rem;
+    line-height: 1.5;
+  }
+
+  .ref-q:last-child { border-bottom: none; }
+  .ref-q strong { color: var(--accent3); font-family: var(--font-mono); font-size: 0.7rem; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="page-header">
+    <h1>Weekly <span class="accent">Notes</span></h1>
+    <p>// write, download as .txt · upload notes file to reload · notes saved in session</p>
+  </div>
+
+  <!-- EXPORT / LOAD -->
+  <div class="section-label">Save & Export</div>
+  <div class="export-card">
+    <h3>Notes Files</h3>
+    <p>
+      Notes live in your browser session. Download them as <code>.txt</code> to keep them permanently.<br>
+      You can also export your full progress (including all notes) as <code>.json</code> from the Dashboard.
+    </p>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="downloadCurrentNote()">⬇ Download This Week's Notes (.txt)</button>
+      <button class="btn btn-secondary" onclick="downloadAllNotes()">⬇ Export All Notes (.txt)</button>
+      <button class="btn btn-secondary" onclick="downloadProgress()">⬇ Full Progress Backup (.json)</button>
+    </div>
+  </div>
+
+  <!-- LOAD FROM FILE -->
+  <div class="export-card">
+    <h3>Load Notes from File</h3>
+    <p>Paste a previously downloaded notes .txt into the editor, or load your full progress .json to restore all notes at once.</p>
+    <div class="file-drop" onclick="document.getElementById('noteFileInput').click()">
+      <div class="icon">📂</div>
+      <p>Click to load a <strong>progress .json</strong> file<br>(restores all notes + task progress)</p>
+    </div>
+    <input type="file" id="noteFileInput" accept=".json,.txt" onchange="handleFileLoad(event)">
+  </div>
+
+  <!-- DOCKER INTERVIEW Q REFERENCE -->
+  <div class="section-label">Quick Reference</div>
+  <div class="reference-card" id="dockerRef">
+    <div class="ref-header" onclick="toggleRef('dockerRef')">
+      <h3>🐳 10 Docker Interview Questions (Week 4–5 task)</h3>
+      <span class="ref-chevron">▶</span>
+    </div>
+    <div class="ref-body">
+      <div class="ref-q"><strong>Q1</strong> What is the difference between a Docker image and a Docker container?</div>
+      <div class="ref-q"><strong>Q2</strong> What is a Dockerfile and what does each instruction do? (FROM, RUN, COPY, CMD, EXPOSE, ENV, WORKDIR)</div>
+      <div class="ref-q"><strong>Q3</strong> How does Docker networking work? What are bridge, host, and none networks?</div>
+      <div class="ref-q"><strong>Q4</strong> What is Docker Compose and when would you use it over a standalone Dockerfile?</div>
+      <div class="ref-q"><strong>Q5</strong> How do Docker volumes work? What is the difference between a bind mount and a named volume?</div>
+      <div class="ref-q"><strong>Q6</strong> How do you reduce the size of a Docker image? (multi-stage builds, .dockerignore, layer caching)</div>
+      <div class="ref-q"><strong>Q7</strong> What is the difference between CMD and ENTRYPOINT?</div>
+      <div class="ref-q"><strong>Q8</strong> How do you pass environment variables to a Docker container?</div>
+      <div class="ref-q"><strong>Q9</strong> What happens when a container crashes? How do you configure automatic restarts?</div>
+      <div class="ref-q"><strong>Q10</strong> How do you debug a Docker container that won't start? (docker logs, docker exec, docker inspect)</div>
+    </div>
+  </div>
+
+  <!-- NOTES EDITOR + SIDEBAR -->
+  <div class="section-label">Session Notes</div>
+  <div class="notes-layout">
+
+    <!-- SIDEBAR -->
+    <div class="week-sidebar" id="weekSidebar">
+      <div class="sidebar-header">Jump to Week</div>
+      <!-- rendered by JS -->
+    </div>
+
+    <!-- EDITOR -->
+    <div>
+      <div class="notes-editor">
+        <div class="editor-header">
+          <div>
+            <div class="editor-title" id="editorTitle">Week Notes</div>
+            <div class="editor-sub" id="editorSub">Select a week from the sidebar to start writing</div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm" onclick="saveCurrentNote()">Save Note</button>
+            <button class="btn btn-secondary btn-sm" onclick="clearNote()">Clear</button>
+          </div>
+        </div>
+        <div class="editor-body">
+          <textarea class="notes-textarea" id="noteTextarea" placeholder="Write your session notes here...
+
+Example prompts:
+• What did you actually learn today?
+• What confused you? What do you need to look up again?
+• Which hands-on lab went wrong and why?
+• What would you explain differently to someone starting out?
+• Copy in commands / config snippets you want to remember"
+            oninput="updateCharCount()"></textarea>
+          <div class="char-count" id="charCount">0 characters</div>
+        </div>
+      </div>
+
+      <!-- REFLECTION PROMPTS -->
+      <div class="prompts-card">
+        <h3>Reflection Prompts — click to insert into notes</h3>
+        <div class="prompt-list" id="promptList"></div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DEVOPS TRACKER — shared.js
+// All pages import this. State is stored in a JSON save file
+// that users download/upload (no localStorage per request).
+// ============================================================
+
+// ── CURRICULUM DATA ─────────────────────────────────────────
+const CURRICULUM = {
+  phases: [
+    {
+      id: 1,
+      title: "AWS Foundations + Docker",
+      months: "Month 1–2",
+      color: "green",
+      cert: "CLF-C02 Cloud Practitioner",
+      weeks: [
+        {
+          id: "w1",
+          title: "Week 1–2: AWS CLF-C02 Core Concepts",
+          focus: "AWS Cloud Practitioner — Tutorialsdojo + Udemy",
+          resources: [
+            { label: "Tutorialsdojo Free CLF-C02 Course", url: "https://portal.tutorialsdojo.com/courses/free-aws-certified-cloud-practitioner-clf-c02-practice-exams-sampler/" },
+            { label: "Udemy CLF-C02 Course", url: "https://www.udemy.com/course/aws-certified-cloud-practitioner-new/" },
+            { label: "AWS Hands-on Getting Started", url: "https://aws.amazon.com/getting-started/hands-on/" }
+          ],
+          tasks: [
+            { id: "w1t1", text: "Watch: AWS global infrastructure — regions, AZs, edge locations (Udemy Section 1–2)", type: "video", xp: 20, mins: 45 },
+            { id: "w1t2", text: "Watch: IAM — users, groups, policies, roles (Udemy Section 3)", type: "video", xp: 20, mins: 40 },
+            { id: "w1t3", text: "Watch: Billing, Cost Explorer, pricing models (Udemy Section 4)", type: "video", xp: 15, mins: 30 },
+            { id: "w1t4", text: "Hands-on: Create AWS Free Tier account, enable MFA on root, set billing alarm ($5)", type: "lab", xp: 40, mins: 30 },
+            { id: "w1t5", text: "Hands-on: Create IAM user, group, attach policy, test login", type: "lab", xp: 40, mins: 35 },
+            { id: "w1t6", text: "Watch: EC2 basics — instance types, AMIs, pricing (Udemy Section 5)", type: "video", xp: 20, mins: 40 },
+            { id: "w1t7", text: "Hands-on: Launch EC2 t2.micro, SSH in, install nginx, terminate", type: "lab", xp: 50, mins: 45 },
+            { id: "w1t8", text: "Watch: S3 — buckets, objects, storage classes, lifecycle (Udemy Section 6)", type: "video", xp: 20, mins: 35 },
+            { id: "w1t9", text: "Hands-on: Create S3 bucket, upload files, enable versioning, static website", type: "lab", xp: 40, mins: 35 },
+            { id: "w1t10", text: "Write a 1-line description for every AWS service you encountered this week", type: "read", xp: 25, mins: 20 }
+          ],
+          quiz: {
+            id: "q1",
+            title: "Week 1–2 Knowledge Check",
+            description: "25 questions covering IAM, EC2, S3, global infra, and pricing. Aim for 65%+. This is your CLF-C02 baseline.",
+            link: "https://portal.tutorialsdojo.com/courses/free-aws-certified-cloud-practitioner-clf-c02-practice-exams-sampler/",
+            linkLabel: "Open Tutorialsdojo CLF-C02 Sampler →",
+            passMark: 65,
+            requiredTaskPct: 80
+          },
+          milestone: "Pass a CLF-C02 mock exam at 65%+ on Tutorialsdojo"
+        },
+        {
+          id: "w2",
+          title: "Week 3: Linux CLI + Networking Fundamentals",
+          focus: "Linux is the operating system of DevOps. You will use it every single day.",
+          resources: [
+            { label: "AWS EC2 Hands-on Labs", url: "https://aws.amazon.com/getting-started/hands-on/get-started-dlami/" },
+            { label: "Linux Journey (free)", url: "https://linuxjourney.com/" }
+          ],
+          tasks: [
+            { id: "w2t1", text: "Study: Linux file system — /, /etc, /var, /home, /tmp, permissions (rwx)", type: "read", xp: 20, mins: 30 },
+            { id: "w2t2", text: "Practice: 20 essential commands — ls, cd, pwd, mkdir, cp, mv, rm, cat, grep, find, chmod, chown, ps, top, kill, df, du, curl, wget, ssh", type: "lab", xp: 40, mins: 45 },
+            { id: "w2t3", text: "Write 3 bash scripts: (1) backup a folder, (2) list processes, (3) check disk usage and alert", type: "project", xp: 60, mins: 60 },
+            { id: "w2t4", text: "Study: TCP/IP, DNS, HTTP/HTTPS, ports (22, 80, 443, 3306, 5432)", type: "read", xp: 20, mins: 30 },
+            { id: "w2t5", text: "Hands-on: AWS VPC — create VPC, subnet, internet gateway, route table, security group", type: "lab", xp: 50, mins: 50 },
+            { id: "w2t6", text: "Hands-on: Launch EC2 in custom VPC, SSH in, ping external, install packages", type: "lab", xp: 40, mins: 35 }
+          ],
+          quiz: {
+            id: "q2",
+            title: "Linux + Networking Quiz",
+            description: "Can you answer: What does chmod 755 mean? How do you check what's running on port 80? What is a CIDR block?",
+            link: null,
+            linkLabel: null,
+            passMark: 70,
+            requiredTaskPct: 80,
+            selfAssess: true
+          },
+          milestone: "Comfortable navigating EC2 via SSH with no reference docs"
+        },
+        {
+          id: "w3",
+          title: "Week 4–5: Docker — Finish It This Time",
+          focus: "Containerize YOUR OWN fullstack project. Not a tutorial app. Yours.",
+          resources: [
+            { label: "Docker Official Docs — Get Started", url: "https://docs.docker.com/get-started/" },
+            { label: "Play with Docker (free browser lab)", url: "https://labs.play-with-docker.com/" },
+            { label: "AWS ECR Getting Started", url: "https://aws.amazon.com/getting-started/hands-on/amazon-ecr-getting-started/" }
+          ],
+          tasks: [
+            { id: "w3t1", text: "Theory: Containers vs VMs — write a 5-sentence explanation in your own words", type: "read", xp: 20, mins: 20 },
+            { id: "w3t2", text: "Install Docker Desktop, run: hello-world, nginx, postgres, redis containers", type: "lab", xp: 30, mins: 30 },
+            { id: "w3t3", text: "Study: Dockerfile instructions — FROM, RUN, COPY, WORKDIR, EXPOSE, CMD, ENV", type: "read", xp: 20, mins: 25 },
+            { id: "w3t4", text: "Write a Dockerfile for your backend (Node/Python/etc). Build it. Run it.", type: "project", xp: 60, mins: 60 },
+            { id: "w3t5", text: "Write a Dockerfile for your frontend (React/Next/etc). Build it. Run it.", type: "project", xp: 60, mins: 60 },
+            { id: "w3t6", text: "Docker Compose: link your frontend + backend + database in one docker-compose.yml", type: "project", xp: 80, mins: 90 },
+            { id: "w3t7", text: "Push both images to Docker Hub (create account if needed)", type: "lab", xp: 30, mins: 25 },
+            { id: "w3t8", text: "Deploy docker-compose app to EC2 — pull from Docker Hub, run, verify in browser", type: "project", xp: 100, mins: 90 },
+            { id: "w3t9", text: "Study: Docker networking, volumes, environment variables, .dockerignore", type: "read", xp: 20, mins: 30 },
+            { id: "w3t10", text: "Write answers to 10 Docker interview questions (see notes page for list)", type: "read", xp: 30, mins: 40 }
+          ],
+          quiz: {
+            id: "q3",
+            title: "Docker Mastery Check",
+            description: "10 questions: Dockerfile commands, compose, networking, volumes. You must score 70%+ to move to Phase 2.",
+            link: "https://www.udemy.com/course/aws-certified-cloud-practitioner-new/",
+            linkLabel: "Also review Docker section in Udemy DevOps courses →",
+            passMark: 70,
+            requiredTaskPct: 90
+          },
+          milestone: "YOUR app (not a tutorial app) running in Docker on EC2, accessible via browser"
+        },
+        {
+          id: "w4",
+          title: "Week 6: AWS Deep Dive + CLF-C02 Exam Prep",
+          focus: "Consolidate all AWS knowledge. Take the CLF-C02 mock seriously.",
+          resources: [
+            { label: "Tutorialsdojo CLF-C02 Practice Exams (paid — worth it)", url: "https://portal.tutorialsdojo.com/courses/aws-certified-cloud-practitioner-practice-exams/" },
+            { label: "AWS Free Tier Hands-on Labs Index", url: "https://aws.amazon.com/getting-started/hands-on/" }
+          ],
+          tasks: [
+            { id: "w4t1", text: "Watch: RDS, DynamoDB, Aurora overview (Udemy)", type: "video", xp: 20, mins: 40 },
+            { id: "w4t2", text: "Hands-on: Launch RDS MySQL, connect from EC2 using mysql client", type: "lab", xp: 50, mins: 45 },
+            { id: "w4t3", text: "Watch: ELB, Auto Scaling, CloudFront, Route53 (Udemy)", type: "video", xp: 20, mins: 50 },
+            { id: "w4t4", text: "Hands-on: Set up Application Load Balancer + 2 EC2 instances", type: "lab", xp: 60, mins: 60 },
+            { id: "w4t5", text: "Watch: Lambda, SQS, SNS, SES overview (Udemy)", type: "video", xp: 20, mins: 35 },
+            { id: "w4t6", text: "TD Full Practice Exam 1: attempt all questions, record score", type: "quiz", xp: 80, mins: 90 },
+            { id: "w4t7", text: "Review every wrong answer — find the concept, re-read, note it", type: "read", xp: 40, mins: 60 },
+            { id: "w4t8", text: "TD Full Practice Exam 2: target 75%+", type: "quiz", xp: 80, mins: 90 }
+          ],
+          quiz: {
+            id: "q4",
+            title: "CLF-C02 Mock — Exam Simulation",
+            description: "Full 65-question timed mock on Tutorialsdojo. Treat this like the real exam. Must score 75%+ to move to Phase 2.",
+            link: "https://portal.tutorialsdojo.com/courses/aws-certified-cloud-practitioner-practice-exams/",
+            linkLabel: "Open Tutorialsdojo CLF-C02 Full Practice Exam →",
+            passMark: 75,
+            requiredTaskPct: 100
+          },
+          milestone: "75%+ on CLF-C02 full mock exam. Book the real exam if budget allows."
+        }
+      ]
+    },
+    {
+      id: 2,
+      title: "CI/CD + Infrastructure as Code",
+      months: "Month 3",
+      color: "orange",
+      cert: "Terraform + GitHub Actions",
+      weeks: [
+        {
+          id: "w5",
+          title: "Week 7–8: GitHub Actions + AWS CodePipeline",
+          focus: "Every git push should automatically build, test, and deploy your app.",
+          resources: [
+            { label: "GitHub Actions Docs", url: "https://docs.github.com/en/actions" },
+            { label: "AWS CodePipeline Getting Started", url: "https://aws.amazon.com/getting-started/hands-on/set-up-ci-cd-pipeline/" }
+          ],
+          tasks: [
+            { id: "w5t1", text: "Theory: CI/CD concepts — pipelines, stages, artifacts, triggers, environments", type: "read", xp: 20, mins: 25 },
+            { id: "w5t2", text: "GitHub Actions: Create workflow that runs tests on every push", type: "lab", xp: 40, mins: 45 },
+            { id: "w5t3", text: "GitHub Actions: Build Docker image and push to Docker Hub on merge to main", type: "project", xp: 60, mins: 60 },
+            { id: "w5t4", text: "GitHub Actions: Deploy built image to EC2 via SSH on successful build", type: "project", xp: 80, mins: 90 },
+            { id: "w5t5", text: "Add environment variables + secrets to GitHub Actions (no hardcoded creds)", type: "lab", xp: 30, mins: 30 },
+            { id: "w5t6", text: "Study: AWS CodePipeline, CodeBuild, CodeDeploy — how they compare to GitHub Actions", type: "read", xp: 20, mins: 30 },
+            { id: "w5t7", text: "Project: Full end-to-end pipeline for your app — push → test → build → deploy", type: "project", xp: 120, mins: 120 }
+          ],
+          quiz: {
+            id: "q5",
+            title: "CI/CD Pipeline Check",
+            description: "Verify your understanding: What's the diff between CI and CD? What is a pipeline artifact? How do you handle secrets?",
+            link: null,
+            linkLabel: null,
+            passMark: 70,
+            requiredTaskPct: 85,
+            selfAssess: true
+          },
+          milestone: "Push a commit and watch your app auto-deploy to EC2 within 3 minutes"
+        },
+        {
+          id: "w6",
+          title: "Week 9–10: Terraform",
+          focus: "Provision ALL AWS infrastructure with code. Never click the console again.",
+          resources: [
+            { label: "Terraform Getting Started — AWS", url: "https://developer.hashicorp.com/terraform/tutorials/aws-get-started" },
+            { label: "Terraform Registry (AWS Provider)", url: "https://registry.terraform.io/providers/hashicorp/aws/latest/docs" }
+          ],
+          tasks: [
+            { id: "w6t1", text: "Install Terraform, configure AWS CLI credentials, run terraform version", type: "lab", xp: 20, mins: 20 },
+            { id: "w6t2", text: "Write first main.tf: provision one EC2 instance — terraform init, plan, apply, destroy", type: "lab", xp: 50, mins: 50 },
+            { id: "w6t3", text: "Study: state files, .tfvars, variables.tf, outputs.tf, providers", type: "read", xp: 25, mins: 35 },
+            { id: "w6t4", text: "Provision: VPC + subnets + security groups + EC2 with Terraform", type: "project", xp: 70, mins: 70 },
+            { id: "w6t5", text: "Add S3 bucket for Terraform remote state (terraform backend)", type: "lab", xp: 40, mins: 40 },
+            { id: "w6t6", text: "Modules: refactor your .tf files into reusable modules", type: "project", xp: 60, mins: 60 },
+            { id: "w6t7", text: "Project: Full environment — VPC, EC2, RDS, S3, SG — all via Terraform. Destroy and recreate in 5 min.", type: "project", xp: 120, mins: 120 }
+          ],
+          quiz: {
+            id: "q6",
+            title: "Terraform IaC Assessment",
+            description: "Key concepts: What is state? What is terraform plan vs apply? How do you manage sensitive values? What are modules?",
+            link: "https://developer.hashicorp.com/terraform/tutorials/aws-get-started",
+            linkLabel: "HashiCorp Terraform AWS Tutorials →",
+            passMark: 70,
+            requiredTaskPct: 85,
+            selfAssess: true
+          },
+          milestone: "Destroy and recreate your entire AWS environment from scratch in under 5 minutes"
+        }
+      ]
+    },
+    {
+      id: 3,
+      title: "Kubernetes + Container Orchestration",
+      months: "Month 4",
+      color: "purple",
+      cert: "K8s + AWS EKS",
+      weeks: [
+        {
+          id: "w7",
+          title: "Week 11–12: Kubernetes Fundamentals",
+          focus: "K8s is the industry standard for running containers at scale.",
+          resources: [
+            { label: "Kubernetes Official Docs", url: "https://kubernetes.io/docs/home/" },
+            { label: "Play with Kubernetes (free)", url: "https://labs.play-with-k8s.com/" },
+            { label: "minikube install guide", url: "https://minikube.sigs.k8s.io/docs/start/" }
+          ],
+          tasks: [
+            { id: "w7t1", text: "Theory: K8s architecture — control plane, worker nodes, pods, deployments, services, ingress", type: "read", xp: 25, mins: 40 },
+            { id: "w7t2", text: "Install minikube + kubectl locally, start a cluster", type: "lab", xp: 30, mins: 30 },
+            { id: "w7t3", text: "Deploy your Docker app to minikube — write deployment.yaml and service.yaml", type: "project", xp: 70, mins: 70 },
+            { id: "w7t4", text: "ConfigMaps + Secrets: move all env vars out of the image", type: "lab", xp: 40, mins: 40 },
+            { id: "w7t5", text: "Practice: rolling update, rollback, scaling (kubectl scale, kubectl rollout)", type: "lab", xp: 40, mins: 40 },
+            { id: "w7t6", text: "Set up Ingress controller, route traffic to multiple services", type: "project", xp: 60, mins: 60 },
+            { id: "w7t7", text: "Resource limits, liveness/readiness probes — add to your deployment", type: "lab", xp: 40, mins: 40 }
+          ],
+          quiz: {
+            id: "q7",
+            title: "Kubernetes Core Concepts Quiz",
+            description: "Can you explain: Pod vs Deployment vs StatefulSet? ClusterIP vs NodePort vs LoadBalancer? What happens when a pod crashes?",
+            link: "https://kubernetes.io/docs/home/",
+            linkLabel: "K8s Official Docs — review concepts →",
+            passMark: 70,
+            requiredTaskPct: 85,
+            selfAssess: true
+          },
+          milestone: "Zero-downtime rolling deploy of your app in minikube"
+        },
+        {
+          id: "w8",
+          title: "Week 13–14: AWS EKS",
+          focus: "Run Kubernetes at production scale on AWS.",
+          resources: [
+            { label: "AWS EKS Getting Started", url: "https://docs.aws.amazon.com/eks/latest/userguide/getting-started.html" },
+            { label: "eksctl docs", url: "https://eksctl.io/" },
+            { label: "Helm docs", url: "https://helm.sh/docs/" }
+          ],
+          tasks: [
+            { id: "w8t1", text: "Install eksctl, create EKS cluster (1 node group to save cost)", type: "lab", xp: 50, mins: 60 },
+            { id: "w8t2", text: "Deploy your app to EKS, expose via AWS Load Balancer", type: "project", xp: 80, mins: 80 },
+            { id: "w8t3", text: "Set up ECR — push images there instead of Docker Hub", type: "lab", xp: 40, mins: 40 },
+            { id: "w8t4", text: "Update CI/CD pipeline to deploy to EKS automatically", type: "project", xp: 100, mins: 90 },
+            { id: "w8t5", text: "Helm: install a chart (nginx-ingress or cert-manager), understand values.yaml", type: "lab", xp: 50, mins: 50 },
+            { id: "w8t6", text: "Write a Helm chart for your own app", type: "project", xp: 80, mins: 90 },
+            { id: "w8t7", text: "IMPORTANT: Delete EKS cluster when done (it costs ~$0.10/hr)", type: "lab", xp: 5, mins: 5 }
+          ],
+          quiz: {
+            id: "q8",
+            title: "EKS + Helm Assessment",
+            description: "Explain: How does EKS differ from self-managed K8s? What is a Helm chart? How does ECR integrate with EKS?",
+            link: "https://docs.aws.amazon.com/eks/latest/userguide/getting-started.html",
+            linkLabel: "AWS EKS User Guide →",
+            passMark: 65,
+            requiredTaskPct: 80,
+            selfAssess: true
+          },
+          milestone: "Production-like app on EKS with auto-deploy from GitHub"
+        }
+      ]
+    },
+    {
+      id: 4,
+      title: "Monitoring, Security & SAA-C03 Prep",
+      months: "Month 5",
+      color: "yellow",
+      cert: "AWS SAA-C03 (prep)",
+      weeks: [
+        {
+          id: "w9",
+          title: "Week 15–16: Observability Stack",
+          focus: "If you can't measure it, you can't fix it.",
+          resources: [
+            { label: "AWS CloudWatch Docs", url: "https://docs.aws.amazon.com/cloudwatch/" },
+            { label: "AWS Getting Started — Monitoring", url: "https://aws.amazon.com/getting-started/hands-on/amazon-cloudwatch-monitoring-your-resources/" }
+          ],
+          tasks: [
+            { id: "w9t1", text: "CloudWatch: custom metrics, log groups, metric filters, alarms (email on CPU > 80%)", type: "lab", xp: 50, mins: 60 },
+            { id: "w9t2", text: "CloudWatch Dashboards: build a dashboard for your running app", type: "project", xp: 40, mins: 45 },
+            { id: "w9t3", text: "Install Prometheus + Grafana on EC2, point at your app", type: "lab", xp: 70, mins: 80 },
+            { id: "w9t4", text: "Grafana: build a dashboard — request rate, error rate, latency", type: "project", xp: 60, mins: 60 },
+            { id: "w9t5", text: "AWS X-Ray: instrument one Lambda or API endpoint, view traces", type: "lab", xp: 40, mins: 45 },
+            { id: "w9t6", text: "Set up alert: when app is down → you get an email within 2 minutes", type: "project", xp: 60, mins: 50 }
+          ],
+          quiz: {
+            id: "q9",
+            title: "Observability Check",
+            description: "Explain: What is the difference between metrics, logs, and traces? What is an SLO vs SLA? How do you debug a spike in latency?",
+            link: null,
+            linkLabel: null,
+            passMark: 65,
+            requiredTaskPct: 80,
+            selfAssess: true
+          },
+          milestone: "Real-time Grafana dashboard for your app. You get paged when it breaks."
+        },
+        {
+          id: "w10",
+          title: "Week 17–18: SAA-C03 Prep Begins",
+          focus: "Solutions Architect is the most valuable AWS cert for a DevOps-capable fullstack dev.",
+          resources: [
+            { label: "Tutorialsdojo SAA-C03 Video Course", url: "https://portal.tutorialsdojo.com/courses/aws-certified-solutions-architect-associate-exam-video-course/" },
+            { label: "Tutorialsdojo SAA-C03 Practice Exams", url: "https://portal.tutorialsdojo.com/courses/aws-certified-solutions-architect-associate-practice-exams/" }
+          ],
+          tasks: [
+            { id: "w10t1", text: "TD SAA-C03 Video: IAM advanced, S3 advanced, EC2 advanced sections", type: "video", xp: 30, mins: 90 },
+            { id: "w10t2", text: "TD SAA-C03 Video: VPC deep dive — peering, endpoints, PrivateLink, Transit Gateway", type: "video", xp: 30, mins: 90 },
+            { id: "w10t3", text: "TD SAA-C03 Video: High availability — Multi-AZ, disaster recovery patterns", type: "video", xp: 25, mins: 60 },
+            { id: "w10t4", text: "TD SAA-C03 Video: Decoupling — SQS, SNS, EventBridge, Step Functions", type: "video", xp: 25, mins: 60 },
+            { id: "w10t5", text: "TD SAA-C03 Practice Exam Set 1 — record score, review all wrong answers", type: "quiz", xp: 80, mins: 90 },
+            { id: "w10t6", text: "AWS Security: GuardDuty, Security Hub, Config, Inspector — set up each on your account", type: "lab", xp: 50, mins: 60 }
+          ],
+          quiz: {
+            id: "q10",
+            title: "SAA-C03 Mock — Set 1",
+            description: "Tutorialsdojo SAA-C03 Practice Set 1. Target: 60%+ (you're still learning). Every wrong answer is a study item.",
+            link: "https://portal.tutorialsdojo.com/courses/aws-certified-solutions-architect-associate-practice-exams/",
+            linkLabel: "Open TD SAA-C03 Practice Exams →",
+            passMark: 60,
+            requiredTaskPct: 80
+          },
+          milestone: "60%+ on SAA-C03 mock exam Set 1"
+        }
+      ]
+    },
+    {
+      id: 5,
+      title: "SAA-C03 Exam + Portfolio Capstone",
+      months: "Month 6",
+      color: "green",
+      cert: "AWS SAA-C03 Certification",
+      weeks: [
+        {
+          id: "w11",
+          title: "Week 19–20: SAA-C03 Final Sprint",
+          focus: "Intensive exam prep. All remaining TD practice sets.",
+          resources: [
+            { label: "Tutorialsdojo SAA-C03 All Practice Sets", url: "https://portal.tutorialsdojo.com/courses/aws-certified-solutions-architect-associate-practice-exams/" },
+            { label: "AWS Exam Booking — Pearson Vue", url: "https://www.pearsonvue.com/us/en/aws.html" }
+          ],
+          tasks: [
+            { id: "w11t1", text: "TD SAA-C03: Complete all remaining video sections you haven't watched", type: "video", xp: 40, mins: 120 },
+            { id: "w11t2", text: "TD Practice Set 2 — aim 70%+", type: "quiz", xp: 80, mins: 90 },
+            { id: "w11t3", text: "TD Practice Set 3 — aim 75%+", type: "quiz", xp: 80, mins: 90 },
+            { id: "w11t4", text: "Weak areas: redo AWS hands-on labs for every topic you scored < 50%", type: "lab", xp: 60, mins: 120 },
+            { id: "w11t5", text: "TD Timed Mock (full 65 questions, 130 min time limit) — simulate real exam", type: "quiz", xp: 100, mins: 130 },
+            { id: "w11t6", text: "Book the actual SAA-C03 exam (Pearson Vue, online or test center)", type: "lab", xp: 20, mins: 15 }
+          ],
+          quiz: {
+            id: "q11",
+            title: "SAA-C03 Final Mock — Exam Simulation",
+            description: "Full 65-question timed simulation. MUST score 80%+ before sitting the real exam. If not, repeat Set 2 and retry.",
+            link: "https://portal.tutorialsdojo.com/courses/aws-certified-solutions-architect-associate-practice-exams/",
+            linkLabel: "Open TD SAA-C03 Full Timed Mock →",
+            passMark: 80,
+            requiredTaskPct: 100
+          },
+          milestone: "80%+ on timed mock. Exam booked. You're ready."
+        },
+        {
+          id: "w12",
+          title: "Week 21–24: Capstone Portfolio Project",
+          focus: "Build the project that proves everything you've learned.",
+          resources: [
+            { label: "AWS Architecture Center", url: "https://aws.amazon.com/architecture/" },
+            { label: "GitHub — Create a README for your project", url: "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes" }
+          ],
+          tasks: [
+            { id: "w12t1", text: "Design architecture diagram: your fullstack app on AWS with all components labelled", type: "project", xp: 40, mins: 60 },
+            { id: "w12t2", text: "Provision entire infrastructure with Terraform (VPC, EKS, RDS, S3, CloudFront)", type: "project", xp: 120, mins: 180 },
+            { id: "w12t3", text: "Deploy app to EKS with Helm chart, CI/CD via GitHub Actions", type: "project", xp: 100, mins: 120 },
+            { id: "w12t4", text: "Add CloudWatch alarms + Grafana dashboard", type: "project", xp: 60, mins: 60 },
+            { id: "w12t5", text: "Write a detailed README: architecture, how to deploy, design decisions", type: "project", xp: 50, mins: 60 },
+            { id: "w12t6", text: "Record a 5-minute walkthrough video of the project (Loom is free)", type: "project", xp: 40, mins: 45 },
+            { id: "w12t7", text: "Publish to GitHub. Add to your LinkedIn and CV.", type: "project", xp: 30, mins: 20 }
+          ],
+          quiz: {
+            id: "q12",
+            title: "Portfolio Review",
+            description: "Can you explain every component of your architecture to someone in 10 minutes? Could you rebuild it from scratch in 2 hours?",
+            link: "https://aws.amazon.com/architecture/",
+            linkLabel: "AWS Architecture Center — compare your design →",
+            passMark: 70,
+            requiredTaskPct: 90,
+            selfAssess: true
+          },
+          milestone: "GitHub portfolio that demonstrates real DevOps skills to employers"
+        }
+      ]
+    }
+  ]
+};
+
+// ── STATE ────────────────────────────────────────────────────
+const DEFAULT_STATE = {
+  version: 2,
+  xp: 0,
+  streak: 0,
+  longestStreak: 0,
+  tasksCompleted: 0,
+  weeksPassed: 0,
+  missedDays: 0,
+  currentWeekId: "w1",
+  currentPhaseId: 1,
+  weekDays: { mon: null, tue: null, wed: null, thu: null, fri: null, sat: null, sun: null },
+  taskProgress: {},   // { taskId: true/false }
+  quizScores: {},     // { quizId: score }
+  phaseProgress: {},  // { phaseId: pct }
+  notes: {}           // { "2024-W01": "text..." }
+};
+
+// ── STATE HELPERS ────────────────────────────────────────────
+window.AppState = {
+  _data: null,
+
+  get() {
+    if (!this._data) {
+      // Try sessionStorage as temporary cross-page bridge
+      try {
+        const s = sessionStorage.getItem('devops_state');
+        if (s) this._data = JSON.parse(s);
+      } catch(e) {}
+    }
+    if (!this._data) this._data = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    return this._data;
+  },
+
+  save() {
+    try {
+      sessionStorage.setItem('devops_state', JSON.stringify(this._data));
+    } catch(e) {}
+  },
+
+  load(jsonString) {
+    try {
+      const parsed = JSON.parse(jsonString);
+      this._data = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      this.save();
+      return true;
+    } catch(e) {
+      return false;
+    }
+  },
+
+  export() {
+    return JSON.stringify(this.get(), null, 2);
+  },
+
+  getTaskDone(taskId) {
+    return !!this.get().taskProgress[taskId];
+  },
+
+  setTaskDone(taskId, done) {
+    const state = this.get();
+    const was = !!state.taskProgress[taskId];
+    state.taskProgress[taskId] = done;
+    if (done && !was) { state.xp += this._taskXP(taskId); state.tasksCompleted++; }
+    if (!done && was) { state.xp = Math.max(0, state.xp - this._taskXP(taskId)); state.tasksCompleted = Math.max(0, state.tasksCompleted - 1); }
+    this._updatePhaseProgress();
+    this.save();
+  },
+
+  _taskXP(taskId) {
+    for (const phase of CURRICULUM.phases) {
+      for (const week of phase.weeks) {
+        const t = week.tasks.find(t => t.id === taskId);
+        if (t) return t.xp;
+      }
+    }
+    return 10;
+  },
+
+  getWeekTaskPct(weekId) {
+    const week = this._findWeek(weekId);
+    if (!week) return 0;
+    const done = week.tasks.filter(t => this.getTaskDone(t.id)).length;
+    return Math.round((done / week.tasks.length) * 100);
+  },
+
+  isQuizUnlocked(quizId) {
+    const week = this._findWeekByQuiz(quizId);
+    if (!week) return false;
+    const pct = this.getWeekTaskPct(week.id);
+    return pct >= week.quiz.requiredTaskPct;
+  },
+
+  setQuizScore(quizId, score) {
+    this.get().quizScores[quizId] = score;
+    this.save();
+  },
+
+  getQuizScore(quizId) {
+    return this.get().quizScores[quizId] ?? null;
+  },
+
+  _updatePhaseProgress() {
+    const state = this.get();
+    for (const phase of CURRICULUM.phases) {
+      let total = 0, done = 0;
+      for (const week of phase.weeks) {
+        total += week.tasks.length;
+        done += week.tasks.filter(t => state.taskProgress[t.id]).length;
+      }
+      state.phaseProgress[phase.id] = total > 0 ? Math.round((done / total) * 100) : 0;
+    }
+  },
+
+  getPhaseProgress(phaseId) {
+    this._updatePhaseProgress();
+    return this.get().phaseProgress[phaseId] || 0;
+  },
+
+  setNote(weekKey, text) {
+    this.get().notes[weekKey] = text;
+    this.save();
+  },
+
+  getNote(weekKey) {
+    return this.get().notes[weekKey] || '';
+  },
+
+  toggleDay(dayKey) {
+    const state = this.get();
+    const val = state.weekDays[dayKey];
+    if (val === null || val === undefined) {
+      state.weekDays[dayKey] = true;
+      state.streak++;
+      if (state.streak > state.longestStreak) state.longestStreak = state.streak;
+      state.xp += 15;
+    } else if (val === true) {
+      state.weekDays[dayKey] = false;
+      state.streak = Math.max(0, state.streak - 1);
+      state.missedDays++;
+    } else {
+      state.weekDays[dayKey] = null;
+      state.missedDays = Math.max(0, state.missedDays - 1);
+    }
+    this.save();
+  },
+
+  _findWeek(weekId) {
+    for (const phase of CURRICULUM.phases) {
+      const w = phase.weeks.find(w => w.id === weekId);
+      if (w) return w;
+    }
+    return null;
+  },
+
+  _findWeekByQuiz(quizId) {
+    for (const phase of CURRICULUM.phases) {
+      const w = phase.weeks.find(w => w.quiz && w.quiz.id === quizId);
+      if (w) return w;
+    }
+    return null;
+  }
+};
+
+// ── TOAST ────────────────────────────────────────────────────
+window.showToast = function(msg, type = 'success') {
+  let el = document.getElementById('__toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = '__toast';
+    el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.className = 'toast' + (type === 'danger' ? ' danger' : '');
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+};
+
+// ── FILE SAVE / LOAD ─────────────────────────────────────────
+window.downloadProgress = function() {
+  const data = AppState.export();
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'devops-progress.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ Progress saved as devops-progress.json');
+};
+
+window.downloadNotes = function(weekKey) {
+  const state = AppState.get();
+  let content = `DEVOPS LEARNING NOTES\n${'='.repeat(50)}\n\n`;
+  if (weekKey) {
+    content += `Week: ${weekKey}\n\n${AppState.getNote(weekKey)}`;
+  } else {
+    for (const [key, text] of Object.entries(state.notes)) {
+      if (text.trim()) content += `## ${key}\n\n${text}\n\n${'─'.repeat(40)}\n\n`;
+    }
+  }
+  const blob = new Blob([content], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = weekKey ? `notes-${weekKey}.txt` : 'all-notes.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ Notes downloaded as .txt');
+};
+
+window.loadProgressFromFile = function(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    if (AppState.load(e.target.result)) {
+      showToast('✓ Progress loaded!');
+      setTimeout(() => location.reload(), 800);
+    } else {
+      showToast('✗ Invalid file format', 'danger');
+    }
+  };
+  reader.readAsText(file);
+};
+
+// ── NAV BUILDER ──────────────────────────────────────────────
+window.buildNav = function(activePage) {
+  const state = AppState.get();
+  const pages = [
+    { href: 'index.html', label: '// dashboard', id: 'index' },
+    { href: 'roadmap.html', label: '// roadmap', id: 'roadmap' },
+    { href: 'week.html', label: '// this week', id: 'week' },
+    { href: 'notes.html', label: '// notes', id: 'notes' },
+  ];
+
+  const nav = document.createElement('nav');
+  nav.className = 'nav';
+  nav.innerHTML = `
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">Dev<span>Ops</span>.track</a>
+      <div class="nav-links">
+        ${pages.map(p => `<a href="${p.href}" class="nav-link${p.id === activePage ? ' active' : ''}">${p.label}</a>`).join('')}
+      </div>
+      <div class="nav-xp" title="Total XP earned">${state.xp} XP</div>
+    </div>
+  `;
+  document.body.prepend(nav);
+};
+
+</script>
+<script>
+buildNav('notes');
+
+const PROMPTS = [
+  "What did I learn today that I didn't know before?",
+  "What confused me and what's my plan to un-confuse it?",
+  "Which AWS service clicked for me this week and why?",
+  "What hands-on lab went wrong and what did I fix?",
+  "What command or concept do I need to remember? Write it here:",
+  "If I had to explain today's topic in 3 sentences, it would be:",
+  "What would I do differently if I started this week over?",
+  "Am I on track for the week's milestone? Why / why not?",
+  "What's one thing I could teach someone else right now?",
+  "What is still blocking me and what is my specific next action?"
+];
+
+let currentWeekKey = null;
+
+function getAllWeekKeys() {
+  const keys = [];
+  CURRICULUM.phases.forEach(phase => {
+    phase.weeks.forEach(week => {
+      keys.push({ key: week.id, title: week.title, short: week.id.toUpperCase(), phase: phase.title });
+    });
+  });
+  return keys;
+}
+
+function renderSidebar() {
+  const sidebar = document.getElementById('weekSidebar');
+  // Keep header
+  const header = sidebar.querySelector('.sidebar-header');
+  sidebar.innerHTML = '';
+  sidebar.appendChild(header);
+
+  const weeks = getAllWeekKeys();
+  weeks.forEach(w => {
+    const note = AppState.getNote(w.key);
+    const item = document.createElement('div');
+    item.className = 'sidebar-item' + (w.key === currentWeekKey ? ' active' : '') + (note.trim() ? ' has-notes' : '');
+    item.innerHTML = `
+      <div class="sidebar-item-title">${w.short}</div>
+      <div class="sidebar-item-sub">${note.trim() ? note.substring(0, 40) + '...' : w.title.substring(0, 35)}</div>
+    `;
+    item.onclick = () => selectWeek(w.key, w.title);
+    sidebar.appendChild(item);
+  });
+}
+
+function selectWeek(key, title) {
+  // Save current before switching
+  if (currentWeekKey) {
+    AppState.setNote(currentWeekKey, document.getElementById('noteTextarea').value);
+  }
+  currentWeekKey = key;
+  const note = AppState.getNote(key);
+  document.getElementById('noteTextarea').value = note;
+  document.getElementById('editorTitle').textContent = key.toUpperCase() + ' — Notes';
+  document.getElementById('editorSub').textContent = title;
+  updateCharCount();
+  renderSidebar();
+}
+
+function saveCurrentNote() {
+  if (!currentWeekKey) { showToast('Select a week first', 'danger'); return; }
+  const text = document.getElementById('noteTextarea').value;
+  AppState.setNote(currentWeekKey, text);
+  showToast('✓ Note saved to session');
+  renderSidebar();
+}
+
+function clearNote() {
+  if (!currentWeekKey) return;
+  if (confirm('Clear notes for this week?')) {
+    document.getElementById('noteTextarea').value = '';
+    AppState.setNote(currentWeekKey, '');
+    updateCharCount();
+    renderSidebar();
+  }
+}
+
+function updateCharCount() {
+  const len = document.getElementById('noteTextarea').value.length;
+  document.getElementById('charCount').textContent = len.toLocaleString() + ' characters';
+}
+
+function downloadCurrentNote() {
+  if (!currentWeekKey) { showToast('Select a week first', 'danger'); return; }
+  // Auto-save first
+  AppState.setNote(currentWeekKey, document.getElementById('noteTextarea').value);
+  downloadNotes(currentWeekKey);
+}
+
+function downloadAllNotes() {
+  // Auto-save current
+  if (currentWeekKey) {
+    AppState.setNote(currentWeekKey, document.getElementById('noteTextarea').value);
+  }
+  downloadNotes(null);
+}
+
+function handleFileLoad(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (file.name.endsWith('.json')) {
+    loadProgressFromFile(file);
+  } else if (file.name.endsWith('.txt')) {
+    // Load .txt into current week's notes textarea
+    if (!currentWeekKey) { showToast('Select a week first', 'danger'); return; }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      document.getElementById('noteTextarea').value = ev.target.result;
+      updateCharCount();
+      showToast('✓ Notes loaded from file — click Save to keep');
+    };
+    reader.readAsText(file);
+  }
+  e.target.value = '';
+}
+
+function renderPrompts() {
+  const list = document.getElementById('promptList');
+  list.innerHTML = PROMPTS.map(p => `
+    <div class="prompt-item" onclick="insertPrompt('${p.replace(/'/g, "\\'")}')">
+      ${p}
+    </div>
+  `).join('');
+}
+
+function insertPrompt(text) {
+  const ta = document.getElementById('noteTextarea');
+  const val = ta.value;
+  const pos = ta.selectionStart;
+  const insert = '\n\n' + text + '\n';
+  ta.value = val.substring(0, pos) + insert + val.substring(pos);
+  ta.selectionStart = ta.selectionEnd = pos + insert.length;
+  ta.focus();
+  updateCharCount();
+}
+
+function toggleRef(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// Auto-select first week on load
+function init() {
+  renderPrompts();
+  const firstKey = CURRICULUM.phases[0].weeks[0].id;
+  const firstTitle = CURRICULUM.phases[0].weeks[0].title;
+  selectWeek(firstKey, firstTitle);
+}
+
+// Auto-save on page unload
+window.addEventListener('beforeunload', () => {
+  if (currentWeekKey) {
+    AppState.setNote(currentWeekKey, document.getElementById('noteTextarea').value);
+  }
+});
+
+init();
+</script>
+</body>
+</html>
