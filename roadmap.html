@@ -1218,25 +1218,40 @@ const DEFAULT_STATE = {
 };
 
 // ── STATE HELPERS ────────────────────────────────────────────
+const STORAGE_KEY = 'devops_tracker_v2';
+
 window.AppState = {
   _data: null,
 
   get() {
     if (!this._data) {
-      // Try sessionStorage as temporary cross-page bridge
+      // 1. Try localStorage first (persists across browser closes)
       try {
-        const s = sessionStorage.getItem('devops_state');
-        if (s) this._data = JSON.parse(s);
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (s) { this._data = JSON.parse(s); return this._data; }
       } catch(e) {}
+      // 2. Fall back to sessionStorage (cross-page bridge within session)
+      try {
+        const s = sessionStorage.getItem(STORAGE_KEY);
+        if (s) { this._data = JSON.parse(s); return this._data; }
+      } catch(e) {}
+      // 3. Fresh state
+      this._data = JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
-    if (!this._data) this._data = JSON.parse(JSON.stringify(DEFAULT_STATE));
     return this._data;
   },
 
   save() {
-    try {
-      sessionStorage.setItem('devops_state', JSON.stringify(this._data));
-    } catch(e) {}
+    const json = JSON.stringify(this._data);
+    // Save to both — localStorage persists, sessionStorage is fast cross-page sync
+    try { localStorage.setItem(STORAGE_KEY, json); } catch(e) {}
+    try { sessionStorage.setItem(STORAGE_KEY, json); } catch(e) {}
+  },
+
+  clearLocal() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+    try { sessionStorage.removeItem(STORAGE_KEY); } catch(e) {}
+    this._data = null;
   },
 
   load(jsonString) {
